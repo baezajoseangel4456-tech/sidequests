@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Celaya Side Quests</title>
+<meta name="theme-color" content="#0b0d0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{--bg:#0b0d0e;--panel:#121516ee;--solid:#15191a;--line:#2b3133;--ink:#f1f3f1;--mute:#9aa3a0;--money:#72d66b;--gold:#f5c518;--red:#ff4545;--blue:#4fa3ff;--pink:#ff6fb1;
+--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hud-font{font-family:Anton,Impact,sans-serif;font-weight:400}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* mapa */
+#map{position:fixed;inset:0;background:#1a1f21}
+.maplibregl-ctrl-attrib{font-size:10px;background:#000a!important;color:#bbb}
+.maplibregl-ctrl-attrib a{color:#ddd}
+.maplibregl-ctrl-bottom-right{bottom:calc(var(--drawer,96px) + var(--safe-b))}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#0000 55%,#0007 100%);z-index:1}
+
+/* HUD */
+.hud{position:fixed;top:calc(10px + var(--safe-t));right:12px;z-index:5;display:grid;justify-items:end;gap:4px;pointer-events:none;text-shadow:0 2px 0 #000,0 0 8px #000}
+.stars{display:flex;gap:1px}
+.stars svg{width:24px;height:24px;filter:drop-shadow(0 1px 1px #000)}
+.stars.flash svg.on{animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.cash{font:400 clamp(30px,8vw,44px)/1 Anton,Impact,sans-serif;color:var(--money);letter-spacing:.5px;pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;text-shadow:0 2px 0 #000,0 0 10px #000}
+.cash.off{color:#cfd6d2;font-size:clamp(20px,5vw,26px)}
+.cashsub{font:600 13px/1.2 'Barlow Condensed',sans-serif;color:#d9e0dc}
+.cashsub b{color:var(--money)}
+.rp{display:flex;align-items:center;gap:8px;margin-top:2px}
+.rp .badge{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#6fb4ff,#1f5fbf);border:3px solid #000;font:400 17px/1 Anton,Impact,sans-serif;color:#fff;box-shadow:0 0 0 2px #fff3}
+.rp .track{width:120px;height:9px;background:#000c;border:1px solid #fff4;border-radius:5px;overflow:hidden}
+.rp .track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3c8ee8,#9ad2ff);transition:width .8s}
+.rp small{display:block;text-align:right;font:600 12px/1 'Barlow Condensed',sans-serif;color:#cfe4ff;margin-top:3px}
+.gps{position:fixed;top:calc(12px + var(--safe-t));left:12px;z-index:5;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;background:#000b;border:1px solid #fff2;font:600 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.3px}
+.gps i{width:10px;height:10px;border-radius:50%;background:#777}
+.gps.on i{background:var(--money);box-shadow:0 0 8px var(--money)}
+.gps.wait i{background:var(--gold);animation:blink 1s steps(2) infinite}
+.gps.err i{background:var(--red)}
+
+/* botones laterales */
+.side{position:fixed;left:12px;bottom:calc(var(--drawer,96px) + 16px + var(--safe-b));z-index:5;display:grid;gap:10px}
+.rb{width:50px;height:50px;border-radius:50%;border:2px solid #000;background:#000c;box-shadow:0 0 0 1px #fff3,0 6px 14px #0008;display:grid;place-items:center;color:#fff}
+.rb svg{width:24px;height:24px}
+.rb.act{background:var(--gold);color:#111}
+.fab{position:fixed;right:14px;bottom:calc(var(--drawer,96px) + 16px + var(--safe-b));z-index:5;width:62px;height:62px;border-radius:50%;border:3px solid #000;background:var(--gold);color:#111;font:400 34px/1 Anton,Impact,sans-serif;box-shadow:0 8px 20px #000a,0 0 0 2px #fff4}
+
+/* objetivo estilo subtítulo */
+.objective{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--drawer,96px) + 92px + var(--safe-b));z-index:4;width:min(92vw,560px);text-align:center;font:600 19px/1.3 'Barlow Condensed',sans-serif;text-shadow:0 2px 2px #000,0 0 6px #000;pointer-events:none;transition:opacity .3s}
+.objective b{color:var(--gold)}
+.objective .dist{display:block;font-size:15px;color:#ddd}
+
+/* cajón de misiones */
+.drawer{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid #fff2;border-radius:20px 20px 0 0;padding:0 14px var(--safe-b);max-height:78vh;display:flex;flex-direction:column;transition:transform .3s}
+@media(min-width:900px){.drawer{left:auto;right:16px;bottom:16px;width:400px;border-radius:20px;border:1px solid #fff2;max-height:calc(100vh - 140px)}
+ .side,.fab{bottom:28px}.fab{right:432px}.objective{bottom:100px}.maplibregl-ctrl-bottom-right{bottom:0}}
+@media(max-width:899px){body.dopen .fab,body.dopen .side,body.dopen .objective{opacity:0;pointer-events:none}}
+.grab{display:flex;align-items:center;gap:10px;padding:12px 2px 10px;background:none;border:0;width:100%;text-align:left}
+.grab::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#fff4}
+.grab h2{margin:0;font:400 24px/1 Anton,Impact,sans-serif;letter-spacing:.5px;flex:1}
+.grab .count{font:700 15px/1 'Barlow Condensed',sans-serif;color:#111;background:var(--gold);border-radius:999px;padding:4px 10px}
+.grab .chev{transition:transform .3s;color:var(--mute)}
+.drawer.open .chev{transform:rotate(180deg)}
+.dbody{overflow:auto;padding-bottom:14px;display:none}
+.drawer.open .dbody{display:block}
+.tabs{display:flex;gap:6px;margin-bottom:10px;position:sticky;top:0;background:var(--solid);padding:4px 0 6px;z-index:1}
+.tabs button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#0c0e0f;font:700 15px/1 'Barlow Condensed',sans-serif;color:var(--mute);letter-spacing:.3px}
+.tabs button[aria-selected=true]{background:#262b2d;color:var(--ink);border-color:#4b5356}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.m{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 12px;border-radius:14px;background:#0c0e0f;border:1px solid var(--line);cursor:pointer}
+.m.act{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.m .ic{grid-row:span 2;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:400 20px/1 Anton,Impact,sans-serif;color:#111;border:3px solid #000;box-shadow:0 0 0 1px #fff3}
+.m h3{margin:0;font-size:16px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m .meta{font-size:13px;color:var(--mute);display:flex;gap:4px 10px;flex-wrap:wrap}
+.m .meta .late{color:var(--red);font-weight:700}
+.m .rw{grid-row:span 2;text-align:right;font:700 15px/1.2 'Barlow Condensed',sans-serif;white-space:nowrap}
+.m .rw .d{color:var(--money);display:block}
+.m .rw .x{color:#9ad2ff}
+.m.done{opacity:.6}
+.empty{padding:22px 8px;text-align:center;color:var(--mute)}
+.sample{font-size:13px;color:var(--mute);margin:10px 2px 0}
+.dfoot{display:flex;gap:8px;margin-top:12px}
+.dfoot button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#1b1f20;font-weight:600}
+
+/* hojas */
+.sheet{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.sheet{align-items:center}}
+.card{width:min(540px,100%);max-height:92vh;overflow:auto;background:var(--solid);border:1px solid #fff2;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + var(--safe-b))}
+@media(min-width:700px){.card{border-radius:22px}}
+.card h2{margin:0 0 4px;font:400 28px/1.05 Anton,Impact,sans-serif;letter-spacing:.4px}
+.card .kicker{font:700 14px/1 'Barlow Condensed',sans-serif;letter-spacing:1px;margin-bottom:8px}
+.f{display:grid;gap:5px;margin-bottom:12px}
+.f label,.lbl{font-size:14px;font-weight:600;color:var(--mute)}
+.f input,.f select,.f textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid #3a4245;background:#0b0d0e;font-size:16px}
+.f textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.types button{min-height:46px;border-radius:12px;border:2px solid #3a4245;background:#0b0d0e;font-weight:600;display:flex;align-items:center;gap:8px;padding:0 10px;text-align:left}
+.types button[aria-pressed=true]{border-color:var(--gold);background:#24292b}
+.types b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#111;font:400 13px/1 Anton,Impact,sans-serif;flex:none}
+.locbox{border:1px solid #3a4245;border-radius:14px;padding:10px;display:grid;gap:8px;background:#0b0d0e}
+.locnow{font-size:15px}
+.locnow.set{color:var(--money);font-weight:600}
+.locbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.locbtns button,.btn{min-height:44px;border-radius:11px;border:1px solid #3a4245;background:#1b1f20;font-weight:600;font-size:14px;padding:0 10px}
+.search{display:flex;gap:6px}
+.search input{flex:1;min-height:44px;padding:0 12px;border-radius:11px;border:1px solid #3a4245;background:#121516;font-size:16px}
+.results{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:180px;overflow:auto}
+.results button{width:100%;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid #2b3133;background:#121516;font-size:14px;line-height:1.3}
+.results small{color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin-bottom:12px}
+.chk input{width:22px;height:22px;margin-top:1px;accent-color:var(--gold);flex:none}
+.foot{display:flex;gap:10px;margin-top:8px}
+.foot button{flex:1;min-height:48px;border-radius:13px;font-weight:700;border:1px solid #3a4245;background:#1b1f20}
+.foot .main{background:var(--gold);color:#111;border:0}
+.err{color:var(--red);font-size:14px;min-height:1.2em;margin:0 0 6px}
+.hint{font-size:13px;color:var(--mute);margin:0}
+
+/* detalle */
+.dmeta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pill{font:600 14px/1 'Barlow Condensed',sans-serif;padding:7px 10px;border-radius:999px;background:#0b0d0e;border:1px solid #333a3c;white-space:nowrap}
+.pill.d{color:var(--money)}.pill.x{color:#9ad2ff}.pill.late{color:var(--red);border-color:#5a2222}
+.desc{color:#d6dbd8;margin:0 0 12px}
+.dacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dacts .btn{min-height:48px;font-size:15px}
+.dacts .go{background:var(--gold);color:#111;border:0;grid-column:1/-1;font-weight:700}
+.dacts .ok{background:var(--money);color:#0a1a0a;border:0;font-weight:700}
+.dacts a.btn{display:grid;place-items:center;text-decoration:none;color:inherit}
+
+/* Bolsillos */
+.mbbox{border:1px solid #2f4a35;background:#0d1610;border-radius:14px;padding:12px;margin-bottom:12px}
+.mbbox h3{margin:0 0 4px;font:400 20px/1.1 Anton,Impact,sans-serif;color:var(--money)}
+.mbgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.mbgrid div{background:#0b0d0e;border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--mute)}
+.mbgrid b{display:block;font:400 18px/1.2 Anton,Impact,sans-serif;color:var(--ink)}
+.code{width:100%;min-height:64px;font:13px/1.3 ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid #3a4245;background:#0b0d0e;color:#cfd;word-break:break-all}
+.pend{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px;font-size:14px}
+.pend li{display:flex;justify-content:space-between;gap:10px}
+.pend b{color:var(--money);white-space:nowrap}
+
+/* marcadores */
+.blip{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:3px solid #000;box-shadow:0 0 0 2px #fff6,0 4px 10px #000a;font:400 17px/1 Anton,Impact,sans-serif;color:#111;cursor:pointer;position:relative}
+.blip.late::after{content:"";position:absolute;right:-4px;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid #000}
+.blip.act{width:44px;height:44px;font-size:22px}
+.blip.act::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:4px solid var(--gold);animation:ring 1.4s ease-out infinite}
+@keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(1.5);opacity:0}}
+.me{width:46px;height:46px;position:relative;pointer-events:none}
+.me .halo{position:absolute;inset:0;border-radius:50%;background:#4fa3ff33;border:1px solid #4fa3ff88;animation:ring 2s ease-out infinite}
+.me svg{position:absolute;inset:6px;width:34px;height:34px;filter:drop-shadow(0 2px 2px #000)}
+.pinpick{position:fixed;left:50%;top:50%;z-index:7;transform:translate(-50%,-100%);pointer-events:none}
+.pickbar{position:fixed;left:12px;right:12px;top:calc(60px + var(--safe-t));z-index:8;display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--gold);color:#111;font-weight:700;box-shadow:0 8px 20px #0008}
+.pickbar span{flex:1}
+.pickbar button{min-height:42px;border-radius:10px;border:0;padding:0 14px;font-weight:700;background:#111;color:#fff}
+.pickbar button.ghost{background:#0002;color:#111}
+
+/* mission passed */
+.passed{position:fixed;inset:0;z-index:30;display:grid;place-items:center;text-align:center;padding:20px;background:linear-gradient(#0006,#000d 35%,#000d 70%,#0006);pointer-events:auto}
+.passed .t1{font:400 clamp(48px,13vw,110px)/.9 Anton,Impact,sans-serif;color:var(--gold);text-shadow:0 4px 0 #000,0 0 30px #f5c51866;animation:pop .55s cubic-bezier(.2,1.6,.4,1) both}
+.passed .t0{font:700 clamp(16px,4vw,22px)/1 'Barlow Condensed',sans-serif;letter-spacing:4px;color:#fff;margin-bottom:6px;animation:pop .4s both}
+.passed .t2{margin-top:16px;font:400 clamp(28px,7vw,46px)/1.15 Anton,Impact,sans-serif;animation:up .5s .35s both}
+.passed .t2 .d{color:var(--money);display:block}
+.passed .t2 .x{color:#9ad2ff;display:block;font-size:.7em}
+.passed .t3{margin-top:10px;font:600 16px/1.3 'Barlow Condensed',sans-serif;color:#ddd;animation:up .5s .6s both}
+.passed.out{animation:fade .5s forwards}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+@keyframes up{from{transform:translateY(20px);opacity:0}}
+@keyframes fade{to{opacity:0}}
+.lvlup{position:fixed;left:50%;top:28%;transform:translateX(-50%);z-index:31;font:400 clamp(34px,9vw,60px)/1 Anton,Impact,sans-serif;color:#9ad2ff;text-shadow:0 3px 0 #000;animation:pop .5s both;pointer-events:none;text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + var(--safe-t));z-index:40;background:#000e;border:1px solid #fff3;border-radius:12px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);font-weight:600;box-shadow:0 8px 20px #0008}
+.toast button{min-height:38px;padding:0 12px;border-radius:9px;border:0;background:var(--gold);color:#111;font-weight:700}
+
+/* pantalla de carga */
+.splash{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:1fr auto;background:#120a1a;overflow:hidden}
+.splash svg.art{position:absolute;inset:0;width:100%;height:100%}
+.splash .title{position:relative;align-self:center;justify-self:start;margin:0 0 0 max(6vw,20px);transform:rotate(-4deg);text-shadow:0 5px 0 #000}
+.splash .title .a{display:block;font:400 clamp(64px,19vw,150px)/.85 Anton,Impact,sans-serif;color:#fff;letter-spacing:1px;-webkit-text-stroke:3px #000;paint-order:stroke fill}
+.splash .title .b{display:inline-block;margin-top:8px;font:400 clamp(26px,7.5vw,56px)/1 Anton,Impact,sans-serif;color:#111;background:var(--gold);padding:4px 14px 6px;border:3px solid #000;transform:rotate(2deg)}
+.splash .bottom{position:relative;padding:20px max(6vw,20px) calc(24px + var(--safe-b));background:linear-gradient(#0000,#000d 30%);display:grid;gap:10px}
+.splash .tip{font:600 16px/1.35 'Barlow Condensed',sans-serif;color:#e6e6e6;min-height:2.7em}
+.splash .tip b{color:var(--gold)}
+.splash .go{min-height:56px;border-radius:14px;border:3px solid #000;background:var(--gold);color:#111;font:400 24px/1 Anton,Impact,sans-serif;letter-spacing:.5px;box-shadow:0 6px 0 #000}
+.splash .go:active{transform:translateY(3px);box-shadow:0 3px 0 #000}
+.splash .alt{min-height:44px;border:0;background:none;color:#ccc;font-weight:600;text-decoration:underline}
+.splash .load{height:6px;background:#fff2;border-radius:3px;overflow:hidden}
+.splash .load i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
+</style>
+</head>
+<body>
+
+<section class="splash" id="splash" aria-label="Pantalla de inicio">
+  <svg class="art" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0f45"/><stop offset=".45" stop-color="#c2366b"/><stop offset=".7" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>
+      <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ff9f43"/></linearGradient>
+      <clipPath id="sunclip"><circle cx="270" cy="470" r="120"/></clipPath>
+    </defs>
+    <rect width="400" height="800" fill="url(#sky)"/>
+    <g clip-path="url(#sunclip)"><rect x="140" y="340" width="260" height="260" fill="url(#sun)"/>
+      <g fill="#ff7a59" opacity=".55"><rect x="140" y="500" width="260" height="6"/><rect x="140" y="520" width="260" height="9"/><rect x="140" y="543" width="260" height="12"/><rect x="140" y="569" width="260" height="16"/></g></g>
+    <g fill="#1a0b22">
+      <path d="M0 640 L0 590 L30 590 L30 560 L60 560 L60 600 L95 600 L95 575 L120 575 L120 640Z"/>
+      <path d="M150 640 V520 h14 v-22 l8 -14 8 14 v22 h14 V560 h8 v-30 a30 30 0 0 1 60 0 v30 h8 V520 h14 v-22 l8 -14 8 14 v22 h14 V640Z"/>
+      <path d="M216 500 a14 14 0 0 1 28 0 v6 h-28z"/><rect x="228" y="476" width="4" height="12"/><rect x="224" y="480" width="12" height="3"/>
+      <path d="M320 640 V585 h30 v-20 h25 v25 h25 V640Z"/>
+      <g transform="translate(118 640)"><rect x="-3" y="-120" width="6" height="120"/><path d="M0 -120 q-40 -10 -60 10 q30 -20 60 -6 q-30 -30 -55 -20 q35 -5 55 12 q5 -35 -10 -50 q25 15 12 50 q20 -25 50 -20 q-35 5 -48 22 q35 -10 58 10 q-30 -10 -60 2z"/></g>
+      <g transform="translate(360 640) scale(.8)"><rect x="-3" y="-120" width="6" height="120"/><path d="M0 -120 q-40 -10 -60 10 q30 -20 60 -6 q-30 -30 -55 -20 q35 -5 55 12 q5 -35 -10 -50 q25 15 12 50 q20 -25 50 -20 q-35 5 -48 22 q35 -10 58 10 q-30 -10 -60 2z"/></g>
+      <rect y="638" width="400" height="162"/>
+    </g>
+    <g stroke="#3a1a40" stroke-width="2" opacity=".7"><path d="M0 700 L400 680"/><path d="M0 740 L400 712"/></g>
+  </svg>
+  <h1 class="title"><span class="a">CELAYA</span><span class="b">SIDE QUESTS</span></h1>
+  <div class="bottom">
+    <div class="load"><i id="loadBar"></i></div>
+    <p class="tip" id="tip"></p>
+    <button class="go" id="goGps">ACTIVAR GPS Y JUGAR</button>
+    <button class="alt" id="goNoGps">Entrar sin ubicación</button>
+  </div>
+</section>
+
+<div id="map" aria-label="Mapa de Celaya"></div>
+<div class="vignette"></div>
+
+<div class="gps" id="gps" role="status"><i></i><span id="gpsTxt">GPS apagado</span></div>
+
+<div class="hud">
+  <div class="stars" id="stars" aria-label="Nivel de búsqueda"></div>
+  <button class="cash" id="cash" aria-label="Dinero en Mis Bolsillos">$—</button>
+  <div class="cashsub" id="cashSub"></div>
+  <div class="rp"><div><div class="track"><i id="rpBar"></i></div><small id="rpTxt">0 / 500 RP</small></div><div class="badge" id="rpLvl">1</div></div>
+</div>
+
+<div class="side">
+  <button class="rb" id="bFollow" aria-label="Seguirme (modo radar)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2 L19 21 L12 17 L5 21 Z"/></svg></button>
+  <button class="rb" id="bStyle" aria-label="Cambiar estilo del mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
+  <button class="rb" id="bMenu" aria-label="Ajustes y Mis Bolsillos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2" fill="currentColor"/></svg></button>
+</div>
+<button class="fab" id="fab" aria-label="Nueva misión"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button>
+
+<p class="objective" id="objective" aria-live="polite"></p>
+
+<section class="drawer" id="drawer" aria-label="Misiones">
+  <button class="grab" id="grab" aria-expanded="false"><h2>MISIONES</h2><span class="count" id="count">0</span><svg class="chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 15 6-6 6 6"/></svg></button>
+  <div class="dbody">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="on">Activas</button>
+      <button role="tab" aria-selected="false" data-tab="done">Completadas</button>
+    </div>
+    <ul class="list" id="list"></ul>
+    <p class="sample" id="sampleNote">Las misiones iniciales son de ejemplo: edítalas o bórralas.</p>
+  </div>
+</section>
+
+<div class="pickbar" id="pickbar" hidden><span>Mueve el mapa y deja el pin donde va la misión</span><button class="ghost" id="pickCancel">Cancelar</button><button id="pickOk">Aquí</button></div>
+<svg class="pinpick" id="pinpick" hidden width="44" height="58" viewBox="0 0 44 58" aria-hidden="true"><path d="M22 56C22 56 4 34 4 21a18 18 0 0 1 36 0c0 13-18 35-18 35z" fill="#f5c518" stroke="#000" stroke-width="3"/><circle cx="22" cy="21" r="7" fill="#000"/></svg>
+
+<!-- detalle de misión -->
+<div class="sheet" id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="card">
+    <div class="kicker" id="dKick"></div>
+    <h2 id="dTitle"></h2>
+    <div class="dmeta" id="dMeta"></div>
+    <p class="desc" id="dDesc"></p>
+    <div class="dacts" id="dActs"></div>
+  </div>
+</div>
+
+<!-- formulario -->
+<div class="sheet" id="formSheet" hidden role="dialog" aria-modal="true" aria-labelledby="fTitle">
+  <form class="card" id="form" novalidate>
+    <h2 id="fTitle">NUEVA MISIÓN</h2>
+    <p class="hint" style="margin-bottom:12px">Tip: también puedes mantener presionado el mapa para crear una misión ahí.</p>
+    <div class="f"><label for="fT">Nombre de la misión</label><input id="fT" maxlength="70" placeholder="Ej. Ir por el pan a la panadería"></div>
+    <div class="f"><label for="fD">Detalles (opcional)</label><textarea id="fD" maxlength="280" placeholder="Qué hay que hacer"></textarea></div>
+    <div class="f"><span class="lbl">Tipo</span><div class="types" id="fType"></div></div>
+    <div class="f"><span class="lbl">Lugar</span>
+      <div class="locbox">
+        <div class="locnow" id="fLocNow">Sin lugar (misión libre)</div>
+        <div class="locbtns"><button type="button" id="fHere">Donde estoy</button><button type="button" id="fMap">En el mapa</button><button type="button" id="fClear">Quitar</button></div>
+        <div class="search"><input id="fQ" placeholder="Buscar en Celaya: calle, lugar…" enterkeyhint="search"><button type="button" class="btn" id="fSearch">Buscar</button></div>
+        <ul class="results" id="fRes"></ul>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="fDue">Fecha límite</label><input id="fDue" type="date"></div>
+      <div class="f"><label for="fReal">Dinero real que te da ($)</label><input id="fReal" type="number" min="0" step="10" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <div class="f" id="fPocketWrap"><label for="fPocket">¿A qué bolsillo entra?</label>
+      <select id="fPocket"><option value="cartera">Cartera (efectivo)</option><option value="tarjeta">Tarjeta (débito)</option><option value="casa">Guardado en casa</option></select></div>
+    <label class="chk"><input type="checkbox" id="fNeed"> <span>Solo se puede completar estando en el lugar (usa tu GPS)</span></label>
+    <p class="err" id="fErr"></p>
+    <div class="foot"><button type="button" id="fCancel">Cancelar</button><button type="submit" class="main">Guardar misión</button></div>
+  </form>
+</div>
+
+<!-- ajustes / Mis Bolsillos -->
+<div class="sheet" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="card">
+    <h2 id="mTitle">MIS BOLSILLOS</h2>
+    <p class="hint" style="margin-bottom:12px">Tu dinero real vive en tu app Mis Bolsillos. Se conectan copiando y pegando un código, así nada se duplica.</p>
+    <div class="mbbox">
+      <h3 id="mbTotal">Sin conectar</h3>
+      <div class="hint" id="mbWhen">Pega el código de “Copiar saldo para Misiones” de Mis Bolsillos.</div>
+      <div class="mbgrid" id="mbGrid" hidden></div>
+      <div class="f" style="margin:8px 0 0"><label for="mbIn">Código de Mis Bolsillos</label><textarea class="code" id="mbIn" placeholder="MB1.…"></textarea></div>
+      <div class="foot" style="margin-top:0"><a class="btn" style="flex:1;display:grid;place-items:center;text-decoration:none;color:inherit" href="https://claude.ai/artifact/YQUvJV8tvd61BBFGCP8jg5" target="_blank" rel="noopener">Abrir Mis Bolsillos</a><button type="button" class="main" id="mbLoad" style="flex:1;min-height:44px;border-radius:11px;border:0;background:var(--money);color:#0a1a0a;font-weight:700">Actualizar saldo</button></div>
+      <p class="err" id="mbErr"></p>
+    </div>
+    <div class="mbbox" style="border-color:#4a4220;background:#15130a">
+      <h3 style="color:var(--gold)">Recompensas por pasar</h3>
+      <ul class="pend" id="pend"></ul>
+      <div id="pendActs"></div>
+    </div>
+    <h3 style="font:400 20px/1.1 Anton,Impact,sans-serif;margin:16px 0 8px">AJUSTES</h3>
+    <div class="f"><label for="sProx">Distancia para “llegaste” (metros)</label><select id="sProx"><option>40</option><option>80</option><option>150</option><option>300</option></select></div>
+    <label class="chk"><input type="checkbox" id="sSound" checked> <span>Sonidos y vibración</span></label>
+    <div class="f"><label for="bk">Respaldo de tus misiones</label><textarea class="code" id="bk" placeholder="Pega aquí un respaldo para restaurarlo"></textarea></div>
+    <div class="foot" style="margin-top:0"><button type="button" id="bkCopy">Copiar respaldo</button><button type="button" id="bkLoad">Restaurar</button></div>
+    <div class="foot"><button type="button" class="main" id="mClose">Listo</button></div>
+  </div>
+</div>
+
+<div class="passed" id="passed" hidden aria-live="assertive"><div><div class="t0" id="pKind">MISIÓN SECUNDARIA</div><div class="t1">MISSION<br>PASSED</div><div class="t2" id="pRw"></div><div class="t3" id="pNote"></div></div></div>
+<div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button id="toastBtn" hidden></button></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
