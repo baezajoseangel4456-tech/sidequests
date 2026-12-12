@@ -1,41 +1,34 @@
-# Celaya Side Quests
+# Celaya Side Quests · v2
 
-Tus pendientes convertidos en misiones estilo GTA, con el mapa real de Celaya, tu GPS en vivo y la ruta hasta cada misión.
+Tus pendientes como misiones estilo GTA 6, con el mapa real de Celaya y tu GPS.
 
-## Cómo subirla gratis (GitHub Pages, unos 5 minutos)
+App: https://baezajoseangel4456-tech.github.io/sidequests/
 
-El GPS solo funciona si la app se abre desde un link **https**. Por eso hay que subirla.
+## Cómo actualizar (v1 → v2)
 
-1. Entra a github.com con tu cuenta (o crea una).
-2. Toca **New repository**, ponle de nombre `sidequests`, déjalo en **Public** y crea el repositorio.
-3. Toca **uploading an existing file** y sube TODOS los archivos de esta carpeta, sin cambiar sus nombres: `index.html`, `app.js`, `sw.js`, `manifest.webmanifest` y los 3 íconos `.png`. Luego toca **Commit changes**.
-   - Desde el cel es más fácil subir con la opción "Escritorio" del navegador. Si se te complica, súbelo desde una compu.
-4. Ve a **Settings → Pages**. En "Branch" elige `main` y `/ (root)` y guarda.
-5. Espera 1 o 2 minutos. Tu app queda en `https://TU-USUARIO.github.io/sidequests/`.
-6. Ábrela en el cel. Usa **Agregar a pantalla de inicio**: en Chrome, desde el menú ⋮; en iPhone, desde Compartir en Safari. Así queda como app.
+1. En GitHub, en el repositorio `sidequests`, toca **Add file → Upload files** (con el modo escritorio activado).
+2. Sube estos 4 archivos: `index.html`, `app.js`, `sw.js` y `LEEME.md`. GitHub reemplaza los viejos.
+3. Toca **Commit changes**.
+4. Espera 1 o 2 minutos, cierra la app por completo y ábrela 2 veces.
 
-La primera vez toca **ACTIVAR GPS Y JUGAR** y acepta el permiso de ubicación.
+Tus misiones no se borran.
 
-## Cómo se usa
+## Lo nuevo
 
-- **+** amarillo: nueva misión. Le pones tipo, fecha, lugar (buscar, donde estás o en el mapa) y, si te paga dinero de verdad, cuánto y a qué bolsillo entra.
-- **Mantén presionado el mapa** para crear una misión justo ahí.
-- Toca una misión, luego **Activar misión y ruta**: te traza la ruta amarilla y te dice cuánto falta. Al llegar, el cel vibra.
-- **Completar**: sale MISSION PASSED. Ganas RP (respeto) y subes de rango. Si la entregas a tiempo, te dan 50% más.
-- **Estrellas**: se prenden con las misiones vencidas.
-- Botón de capas: cambia entre **Noche (estilo juego)**, **Calles** y **Satélite**.
-- **Abrir en Google Maps**: manda la misión a Google Maps para navegar con voz.
-
-## Conexión con Mis Bolsillos
-
-Las dos apps viven en lugares distintos, así que se conectan copiando y pegando un código:
-
-1. Completas una misión que te paga dinero. Toca la pantalla de MISSION PASSED o la cartera, y luego **Copiar y abrir Mis Bolsillos**.
-2. En Mis Bolsillos, en la sección **Misiones**, pega el código y toca **Cobrar recompensas**. El dinero entra al bolsillo que elegiste. Si pegas el mismo código dos veces, no se cobra doble.
-3. Ahí mismo toca **Copiar saldo para Misiones**, regresa al juego y pégalo en **Actualizar saldo**. Arriba a la derecha verás tu dinero real en verde.
+- **Look GTA 6**: colores de Vice City, ruta rosa neón, presentación de cada misión al activarla, MISSION PASSED y MISSION FAILED cuando se te vence algo.
+- **HUD como en GTA 6** (Teléfono → Ajustes): *Se desvanece* (se esconde solo y vuelve al tocar), *Clásico* (siempre visible) o *Brújula* (barra de rumbo arriba, con tu misión marcada).
+- **Mapa automático**: de día se ve claro y de noche (7 pm a 7 am) cambia al estilo Noche Vice. También puedes elegir Noche, Día o Satélite.
+- **Teléfono** (botón rosa): hora, clima de Celaya, widget de recordatorios y apps de Misiones, Mapa, Bolsillos, Logros, Galería, Resumen, Enviar y Ajustes.
+- **Notificación silenciosa** (Teléfono → Ajustes → "Misión en la barra"): tu misión activa en la barra de notificaciones, sin sonido, con botones de **Completar** y **Ver ruta**. Puedes deslizarla para quitarla, y se actualiza mientras la app está abierta o en segundo plano.
+- **Buscador** (lupa): escribe cualquier lugar de Celaya y te sugiere mientras escribes. También tiene botones rápidos de Tacos, Café, OXXO, Gym, Farmacia, Papelería, Súper, Gasolinera, Cajero, Parques, Restaurantes y Nieves.
+- **Lugares guardados**: guarda Casa, Tec, Trabajo, etc., y úsalos de un toque al crear misiones.
+- **Misiones que se repiten** (diario o cada semana) y **pasos** con checklist.
+- **Foto de prueba**: "Completar con foto" guarda la foto en la Galería.
+- **Logros, rachas, reto del día y resumen semanal.**
+- **Mandar misiones**: "Mandar a alguien" en cualquier misión, o Teléfono → Enviar. Se genera un link para WhatsApp, y quien lo abre recibe la misión en su app.
 
 ## Bueno saber
 
-- Mapa: OpenStreetMap vía OpenFreeMap, con imágenes de satélite de Esri. Rutas: OSRM (en carro y aproximadas). Búsqueda de lugares: Nominatim.
-- Tus misiones se guardan en ese cel y en ese navegador. En Ajustes puedes **Copiar respaldo** y restaurarlo en otro lado.
-- Si cambias algún archivo y no ves el cambio, cierra la app y vuelve a abrirla.
+- Mapa: OpenStreetMap vía OpenFreeMap, con imágenes de satélite de Esri. Rutas: OSRM (en carro, aproximadas). Búsqueda: Photon y Nominatim. Lugares por categoría: Overpass (OpenStreetMap). Clima: Open-Meteo.
+- Los lugares por categoría dependen de lo que esté registrado en OpenStreetMap. Si falta alguno, búscalo por nombre o márcalo en el mapa.
+- Tus misiones y fotos se guardan en tu cel. En Ajustes puedes copiar un respaldo.
